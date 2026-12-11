@@ -1,4 +1,3 @@
-from functools import lru_cache
 
 import pygame
 
@@ -8,7 +7,7 @@ from src.system import assets
 from src.system.Options import OPTIONS
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def _box_background(size: tuple) -> pygame.Surface:
     """
     Fond de la boîte à partir du template resources.DIALOGUE_BACKGROUND, en 9-slice : les coins et

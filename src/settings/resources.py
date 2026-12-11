@@ -1,5 +1,8 @@
 """Fichiers utilisés par le jeu. Les images sont relatives à assets/img, les sons à assets/sounds."""
 
+# Option troll "HOMEMADE DLSS UPSCALE" : mêmes fichiers, dans ce dossier de assets/ (même arborescence que img)
+DLSS_IMAGES_DIR = "img-dlss"
+
 # Fonds
 BACKGROUND_GREEN = ("background", "fondGameJam.png")
 BACKGROUND_RED = ("background", "fondGameJamRed.png")

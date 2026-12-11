@@ -45,12 +45,13 @@ class App:
         assets.play_music(resources.MUSIC_MAIN)
         self.sounds = Sound()
         self.gameSurface = Display.create_window(OPTIONS.display_mode, OPTIONS.window_size)
+        assets.set_dlss(OPTIONS.dlss)
         self._running = True
 
         self.HUDfont = assets.font(display.CAT_COMIC_FONT, display.HUD_FONT_SIZE)
         self.HUD_level_font = assets.font(display.CAT_COMIC_FONT, display.HUD_LEVEL_FONT_SIZE)
         self.game_manager = GameManager(self.gameSurface)
-        self.ui_manager = pygame_gui.UIManager(self.size, str(assets.THEME_PATH))
+        self.ui_manager = pygame_gui.UIManager(self.size, assets.gui_theme())
         self.menu = Menu(self.ui_manager, self.gameSurface, self.menu_context)
 
     def handleEvent(self, event):

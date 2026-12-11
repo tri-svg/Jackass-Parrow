@@ -1,4 +1,3 @@
-from functools import lru_cache
 
 import pygame
 
@@ -6,7 +5,7 @@ from src.settings import levels, resources
 from src.system import assets
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def _dirt_texture(grass_color: tuple = None) -> pygame.Surface:
     """
     Texture de terre dont l'herbe prend la couleur `grass_color` (None : vert d'origine).
@@ -27,7 +26,7 @@ def _dirt_texture(grass_color: tuple = None) -> pygame.Surface:
     return texture
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def _block_surface(width: int, height: int, dirt: bool, transparent: bool, grass_color: tuple = None) -> pygame.Surface:
     """Surface d'un bloc (partagée entre tous les blocs de même taille, lecture seule)."""
     tile = levels.TILE_SIZE

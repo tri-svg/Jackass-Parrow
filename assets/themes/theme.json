@@ -417,5 +417,41 @@
             "border_width": "0",
             "shadow_width": "0"
         }
+    },
+    "@options_checkbox": {
+        "colours": {
+            "normal_bg": "#a5611d",
+            "hovered_bg": "#c27426",
+            "selected_bg": "#5a3210",
+            "active_bg": "#5a3210",
+            "normal_border": "#2a1606",
+            "hovered_border": "#2a1606",
+            "selected_border": "#2a1606",
+            "normal_text": "#FFFFFF",
+            "hovered_text": "#FFFFFF",
+            "selected_text": "#FFE07A",
+            "text_shadow": "#000000"
+        },
+        "misc": {
+            "border_width": "3",
+            "shadow_width": "0",
+            "text_offset": "14"
+        }
+    },
+    "@options_checkbox.label": {
+        "colours": {
+            "dark_bg": "#00000000",
+            "normal_text": "#FFFFFF",
+            "text_shadow": "#000000"
+        },
+        "font": {
+            "name": "dimbo_regular",
+            "size": "28",
+            "regular_path": "assets/fonts/Dimbo Regular.ttf"
+        },
+        "misc": {
+            "text_shadow_size": "1",
+            "text_shadow_offset": "2,2"
+        }
     }
 }

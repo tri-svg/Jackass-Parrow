@@ -1,5 +1,4 @@
 from enum import Enum
-from functools import lru_cache
 from typing import Callable
 
 import pygame
@@ -27,7 +26,7 @@ TAB_TITLES = {
 }
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def level_thumbnail(level_id: int) -> pygame.Surface:
     """
     Miniature d'un tableau (fond menu.DEBUG_THUMBNAIL_BACKGROUND, blocs spawnable teintés),
@@ -49,7 +48,7 @@ def level_thumbnail(level_id: int) -> pygame.Surface:
     return thumbnail
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def level_case(level_id: int, hovered: bool) -> pygame.Surface:
     """Case de la grille Debug : bois des boutons (clair au survol), miniature, nom du tableau."""
     wood = resources.GUI_BUTTON_HOVER if hovered else resources.GUI_BUTTON_NORMAL
@@ -70,10 +69,12 @@ class OptionsWindow:
     """
 
     def __init__(self, ui_manager, make_window: Callable, tab: OptionsTab, debug_page: int,
-                 on_debug_level: Callable[[int], None], on_click: Callable[[], None]):
+                 on_debug_level: Callable[[int], None], on_click: Callable[[], None],
+                 on_dlss: Callable[[bool], None]):
         self.ui_manager = ui_manager
         self.on_debug_level = on_debug_level
         self.on_click = on_click
+        self.on_dlss = on_dlss
         self.debug_page = debug_page
         self.waiting_binding = None  # (action, slot) en attente d'une touche
         self.closed = False
@@ -178,6 +179,13 @@ class OptionsWindow:
             self.slider_values[name] = self._label(
                 panel, pygame.Rect(left + label_width + slider_width + 2 * menu.OPTIONS_GAP, y, value_width, row_height),
                 texts.OPTIONS_PERCENT.format(value=value))
+
+        y = menu.OPTIONS_GENERAL_TOP + (len(rows) + 2) * (row_height + menu.OPTIONS_GAP)
+        size = menu.OPTIONS_CHECKBOX_SIZE
+        self.dlss_checkbox = pygame_gui.elements.UICheckBox(
+            relative_rect=pygame.Rect(left + label_width + menu.OPTIONS_GAP, y + (row_height - size) // 2, size, size),
+            text=texts.OPTIONS_DLSS, manager=self.ui_manager, container=panel, object_id='@options_checkbox',
+            initial_state=OPTIONS.dlss)
 
     def _refresh_size_dropdown(self):
         """La taille ne compte qu'en mode fenêtré (sans bordure : taille de l'écran)."""
@@ -330,6 +338,11 @@ class OptionsWindow:
             if event.ui_element in self.level_images:
                 hovered = event.type == pygame_gui.UI_BUTTON_ON_HOVERED
                 self.level_images[event.ui_element].set_image(level_case(self.level_buttons[event.ui_element], hovered))
+            return
+        if event.type in (pygame_gui.UI_CHECK_BOX_CHECKED, pygame_gui.UI_CHECK_BOX_UNCHECKED):
+            if event.ui_element == self.dlss_checkbox:
+                self.on_click()
+                self.on_dlss(event.type == pygame_gui.UI_CHECK_BOX_CHECKED)  # la fenêtre est recréée
             return
         if event.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED and event.ui_element in (self.mode_dropdown,
                                                                                     self.size_dropdown):

@@ -1,7 +1,6 @@
 import math
 import random
 from enum import Enum, auto
-from functools import lru_cache
 
 import pygame
 
@@ -31,7 +30,7 @@ def _shaded(surface: pygame.Surface, shade: int) -> pygame.Surface:
     return copy
 
 
-@lru_cache(maxsize=None)
+@assets.graphics_cache
 def _spin_frames(from_texture: tuple, to_texture: tuple, size: tuple, frame_count: int, depth: int,
                  shade: int) -> tuple:
     """

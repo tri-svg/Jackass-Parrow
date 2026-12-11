@@ -10,6 +10,7 @@ from src.gui.widgets import PassiveImage
 from src.settings import display, menu, resources, texts
 from src.settings.bosses import BOSS_MENU_ORDER, BOSSES, BossConfig, BossId
 from src.system import assets
+from src.system.Options import OPTIONS
 
 if TYPE_CHECKING:
     from src.app import App
@@ -88,13 +89,7 @@ class Menu:
                                      menu.INPUT_BOX_SIZE)
 
         # surfaces pré-calculées
-        self._background = assets.image(*resources.BACKGROUND_GREEN)
-        self._tom_image = _scale_to_menu_height(assets.image(*resources.TOM_TEXTURE))
-        self._tom_rect = self._tom_image.get_rect(
-            center=(self._tom_image.get_width() // 2 + menu.TOM_ILLUSTRATION_MARGIN, HEIGHT // 2))
-        self._perso_image = _scale_to_menu_height(assets.image(*resources.PLAYER_HD_TEXTURE))
-        self._perso_rect = self._perso_image.get_rect(
-            center=(self._perso_image.get_width() // menu.HERO_ILLUSTRATION_X_RATIO, HEIGHT // 2))
+        self._load_images()
         self._title_shadow = self.menu_font.render(texts.GAME_TITLE, True, display.TITLE_SHADOW_COLOR)
         self._title = self.menu_font.render(texts.GAME_TITLE, True, WHITE)
         self._game_over_text = self.menu_font.render(texts.GAME_OVER, True, WHITE)
@@ -105,6 +100,27 @@ class Menu:
         self._boss_victory_panels: dict = {}
 
         self.setup_start_menu()
+
+    def _load_images(self):
+        """Images du menu principal (rechargées quand on change de jeu d'images, cf. reload_graphics)."""
+        self._background = assets.image(*resources.BACKGROUND_GREEN)
+        self._tom_image = _scale_to_menu_height(assets.image(*resources.TOM_TEXTURE))
+        self._tom_rect = self._tom_image.get_rect(
+            center=(self._tom_image.get_width() // 2 + menu.TOM_ILLUSTRATION_MARGIN, HEIGHT // 2))
+        self._perso_image = _scale_to_menu_height(assets.image(*resources.PLAYER_HD_TEXTURE))
+        self._perso_rect = self._perso_image.get_rect(
+            center=(self._perso_image.get_width() // menu.HERO_ILLUSTRATION_X_RATIO, HEIGHT // 2))
+
+    def reload_graphics(self, app: "App"):
+        """Option DLSS changée : thème pygame_gui, images du menu et fenêtre Options (rouverte) rechargés."""
+        tab = self.options_window.tab if self.options_window is not None else OptionsTab.GENERAL
+        if self.options_window is not None:
+            self.options_window.close()
+            self.options_window = None
+        self.ui_manager.get_theme().load_theme(assets.gui_theme())
+        self.ui_manager.rebuild_all_from_changed_theme_data()
+        self._load_images()
+        self.show_options_window(app, tab)
 
     # ------------------------------------------------------------------ menu principal
     def _menu_button(self, text: str, index: int) -> pygame_gui.elements.UIButton:
@@ -223,9 +239,13 @@ class Menu:
             self.hide_start_menu()
 
         self.hide_start_menu()  # tout de suite : sinon pygame_gui les affiche encore une frame
+        def change_dlss(enabled: bool):
+            OPTIONS.set_dlss(enabled)
+            self.reload_graphics(app)
+
         self.options_window = OptionsWindow(
             self.ui_manager, lambda rect: self._window(rect, resources.OPTIONS_WINDOW_BACKGROUND), tab,
-            self.debug_page, start_debug_level, app.sounds.son_button.play)
+            self.debug_page, start_debug_level, app.sounds.son_button.play, change_dlss)
 
     def start_boss_fight(self, app: "App", boss_id: BossId):
         app.game_manager.start_boss_mode(boss_id)

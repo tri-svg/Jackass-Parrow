@@ -20,6 +20,7 @@ class Options:
         self.bindings = {action: list(keys) for action, keys in controls.DEFAULT_BINDINGS.items()}
         self.display_mode = display.DEFAULT_DISPLAY_MODE
         self.window_size = display.DEFAULT_WINDOW_SIZE
+        self.dlss = False  # option troll : sprites de assets/img-dlss
         self.load()
 
     # ------------------------------------------------------------------ fichier
@@ -35,6 +36,7 @@ class Options:
             self.display_mode = DisplayMode(data.get("display_mode", self.display_mode.value))
         except ValueError:
             pass
+        self.dlss = bool(data.get("dlss", self.dlss))
         size = data.get("window_size")
         if isinstance(size, list) and len(size) == 2:
             self.window_size = tuple(size)
@@ -49,6 +51,7 @@ class Options:
             "sound_volume": self.sound_volume,
             "display_mode": self.display_mode.value,
             "window_size": list(self.window_size),
+            "dlss": self.dlss,
             "bindings": {action.name: keys for action, keys in self.bindings.items()},
         }
         with open(assets.OPTIONS_FILE_PATH, "w", encoding="utf-8") as f:
@@ -74,6 +77,12 @@ class Options:
     def set_display(self, mode: DisplayMode, window_size: tuple):
         self.display_mode, self.window_size = mode, tuple(window_size)
         Display.apply(self.display_mode, self.window_size)
+        self.save()
+
+    def set_dlss(self, enabled: bool):
+        """Change le jeu d'images ; le menu doit ensuite se redessiner (Menu.reload_graphics)."""
+        self.dlss = enabled
+        assets.set_dlss(enabled)
         self.save()
 
     # ------------------------------------------------------------------ touches
